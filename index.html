@@ -4,73 +4,100 @@
 <meta charset="utf-8">
 <title>Guitar Tuner</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2b1d14">
+<meta name="theme-color" content="#0a0e13">
+<meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#f6efe6;--card:#fffaf3;--ink:#2b1d14;--mute:#7a6757;--accent:#b4501e;--ok:#2f7d4f;--line:#e3d5c4}
-@media (prefers-color-scheme:dark){:root{--bg:#1a120c;--card:#261a12;--ink:#f3e7d8;--mute:#a38f7c;--accent:#e8884f;--ok:#6fcf97;--line:#3a2a1e}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:26px;margin:4px 0 16px}
-.meter{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;text-align:center;margin-bottom:16px}
-#note{font-size:64px;font-weight:700;line-height:1}
-#hz{color:var(--mute);margin:4px 0 16px;min-height:1.4em}
-.bar{position:relative;height:14px;border-radius:7px;background:var(--line);margin:0 8px}
-.bar::after{content:"";position:absolute;left:50%;top:-6px;width:2px;height:26px;background:var(--mute)}
-#needle{position:absolute;top:-4px;left:50%;width:10px;height:22px;margin-left:-5px;border-radius:5px;background:var(--accent);transition:left .08s,background .15s}
-#needle.ok{background:var(--ok)}
-#cents{margin-top:16px;font-weight:600;min-height:1.4em}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-button{border:0;border-radius:10px;background:var(--accent);color:var(--card);padding:12px 18px;font-size:16px;font-weight:600}
-button.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+:root{--bg:#0a0e13;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.09);--ink:#eef2f6;--mute:#8b97a5;--accent:#ffb454;--ok:#4ade80}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;
+  background:radial-gradient(120% 60% at 50% -10%,rgba(255,180,84,.16),transparent 60%),var(--bg);
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:480px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+h1{font-size:20px;font-weight:700;margin:0;letter-spacing:.2px}
+.pill{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:5px 12px;background:var(--card)}
+.meter{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:22px 18px 18px;text-align:center;backdrop-filter:blur(8px)}
+svg{width:100%;height:auto;display:block;overflow:visible}
+#needle{transform-origin:150px 150px;transform:rotate(0deg);transition:transform .12s ease-out}
+#needle line{stroke:var(--accent);stroke-width:4;stroke-linecap:round;transition:stroke .15s}
+#needle circle{fill:var(--accent);transition:fill .15s}
+#needle.ok line{stroke:var(--ok)}#needle.ok circle{fill:var(--ok)}
+#note{font-size:88px;font-weight:800;line-height:1;margin-top:-14px;letter-spacing:-2px;transition:color .15s}
+#note.ok{color:var(--ok)}
+#hz{color:var(--mute);margin:6px 0 2px;font-variant-numeric:tabular-nums;min-height:1.4em}
+#cents{font-weight:600;min-height:1.4em;margin-bottom:16px;font-variant-numeric:tabular-nums}
+.big{width:100%;border:0;border-radius:16px;background:var(--accent);color:#1a1205;font-size:17px;font-weight:700;padding:16px}
+.big.stop{background:transparent;color:var(--ink);border:1px solid var(--line)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.ref{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px;gap:8px}
-.ref label{color:var(--mute)}
-input[type=number]{width:110px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px}
-.s{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
-.s.hit{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
-.s b{font-size:22px;width:44px}
-.s small{color:var(--mute);width:62px}
-.s input{flex:1;min-width:0}
-.s button{padding:10px 14px}
-.s button.on{background:var(--ok)}
-.hint{color:var(--mute);font-size:14px;margin-top:12px}
+.ref{display:flex;align-items:center;justify-content:space-between;margin:22px 4px 12px;gap:8px}
+.ref b{font-size:15px}.ref span{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.row{display:flex;gap:8px;align-items:center}
+.s{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px 12px;margin-bottom:10px;transition:border-color .15s,box-shadow .15s}
+.s.hit{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok),0 0 24px rgba(74,222,128,.18)}
+.nm{width:54px;text-align:center}
+.nm b{display:block;font-size:26px;line-height:1}
+.nm small{color:var(--mute);font-size:12px}
+.fr{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
+input[type=number]{width:100%;max-width:104px;padding:10px 4px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.25);color:var(--ink);font-size:17px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.st{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1;padding:0;flex:none}
+.play{width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:#1a1205;font-size:16px;flex:none;padding:0}
+.play.on{background:var(--ok)}
+.ghost{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 14px;font-size:14px;font-weight:600}
+.hint{color:var(--mute);font-size:13px;margin:14px 4px 0}
 </style>
 </head>
 <body>
 <main>
-<h1>Guitar Tuner</h1>
+<header><h1>Guitar Tuner</h1><span class="pill" id="std">Standard tuning</span></header>
+
 <section class="meter" aria-live="polite">
+  <svg viewBox="0 0 300 175" aria-hidden="true">
+    <g id="ticks"></g>
+    <g id="needle"><line x1="150" y1="150" x2="150" y2="48"/><circle cx="150" cy="150" r="9"/></g>
+  </svg>
   <div id="note">–</div>
-  <div id="hz">Tap Start listening and play a string</div>
-  <div class="bar"><div id="needle"></div></div>
+  <div id="hz">Tap Start and play a string</div>
   <div id="cents"></div>
-  <div class="row" style="justify-content:center;margin-top:16px"><button id="mic">Start listening</button></div>
+  <button class="big" id="mic">Start listening</button>
 </section>
 
 <div class="ref">
-  <label for="a4">Reference A4 (Hz)</label>
-  <div class="row"><input id="a4" type="number" step="0.1" min="400" max="480" value="440"><button class="ghost" id="reset">Reset</button></div>
+  <div><b>Reference pitch</b><span>A4 in Hz</span></div>
+  <div class="row"><input id="a4" type="number" step="0.1" min="400" max="480" value="440" aria-label="Reference A4 in Hz"><button class="ghost" id="reset">Reset</button></div>
 </div>
 
 <div id="strings"></div>
-<p class="hint">Edit any frequency to set a custom tuning. Tap Play to hear that string's tone. Changing A4 retunes every string.</p>
+<p class="hint">Edit a frequency or use − / + (0.1 Hz) for a custom tuning. Tap ▶ to hear that string. Changing A4 retunes every string.</p>
 </main>
 <script>
 const NAMES=[["E2",40],["A2",45],["D3",50],["G3",55],["B3",59],["E4",64]];
 const $=id=>document.getElementById(id);
 const std=ref=>NAMES.map(([n,m])=>+(ref*Math.pow(2,(m-69)/12)).toFixed(2));
 let a4=440,freqs=std(440);
-try{const s=JSON.parse(localStorage.getItem("tuner")||"null");if(s){a4=s.a4;freqs=s.freqs}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("tuner")||"null");if(s&&s.freqs&&s.freqs.length===6){a4=s.a4;freqs=s.freqs}}catch(e){}
 function save(){try{localStorage.setItem("tuner",JSON.stringify({a4,freqs}))}catch(e){}}
+function isStd(){const s=std(a4);return s.every((v,i)=>Math.abs(v-freqs[i])<.005)}
+function badge(){$("std").textContent=isStd()?(a4===440?"Standard tuning":"A4 = "+a4+" Hz"):"Custom tuning"}
+
+// gauge
+(function(){
+  const P=(a,r)=>[150+r*Math.sin(a*Math.PI/180),150-r*Math.cos(a*Math.PI/180)];
+  const arc=(a1,a2,r,col,w)=>{const [x1,y1]=P(a1,r),[x2,y2]=P(a2,r);return `<path d="M${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`};
+  let h=arc(-60,60,118,"rgba(255,255,255,.10)",14)+arc(-6,6,118,"rgba(74,222,128,.85)",14);
+  for(let c=-50;c<=50;c+=10){const a=c*1.2,maj=c%50===0||c===0,[x1,y1]=P(a,maj?92:98),[x2,y2]=P(a,106);
+    h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(255,255,255,${maj?.55:.25})" stroke-width="${maj?2.5:1.5}"/>`}
+  $("ticks").innerHTML=h;
+})();
 
 let ctx,playing=-1,osc,gain;
 function ac(){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();return ctx}
 function stopTone(){
   if(osc){const o=osc,g=gain;g.gain.setTargetAtTime(0,ctx.currentTime,.03);setTimeout(()=>o.stop(),150);osc=null}
-  playing=-1;document.querySelectorAll(".s button").forEach(b=>{b.classList.remove("on");b.textContent="Play"});
+  playing=-1;document.querySelectorAll(".play").forEach(b=>{b.classList.remove("on");b.textContent="▶"});
 }
 function playTone(i){
   const was=playing;stopTone();if(was===i)return;
@@ -78,28 +105,32 @@ function playTone(i){
   osc.type="sine";osc.frequency.value=freqs[i];gain.gain.value=0;
   osc.connect(gain).connect(c.destination);osc.start();
   gain.gain.setTargetAtTime(.4,c.currentTime,.03);
-  playing=i;const b=document.querySelectorAll(".s button")[i];b.classList.add("on");b.textContent="Stop";
+  playing=i;const b=document.querySelectorAll(".play")[i];b.classList.add("on");b.textContent="■";
 }
 
 function build(){
   const box=$("strings");box.innerHTML="";
   NAMES.forEach(([n],i)=>{
     const d=document.createElement("div");d.className="s";
-    const nm=document.createElement("b");nm.textContent=n.replace(/\d/,"");
-    const oc=document.createElement("small");oc.textContent="String "+(6-i)+" · "+n;
-    const inp=document.createElement("input");inp.type="number";inp.step="0.01";inp.min="20";inp.max="1500";inp.value=freqs[i];
+    const nm=document.createElement("div");nm.className="nm";
+    nm.innerHTML="<b>"+n.replace(/\d/,"")+"</b><small>String "+(6-i)+"</small>";
+    const fr=document.createElement("div");fr.className="fr";
+    const inp=document.createElement("input");inp.type="number";inp.step="0.01";inp.min="20";inp.max="1500";inp.inputMode="decimal";inp.value=freqs[i];
     inp.setAttribute("aria-label",n+" frequency in Hz");
-    inp.onchange=()=>{const v=parseFloat(inp.value);if(v>=20&&v<=1500){freqs[i]=v;save();if(playing===i&&osc)osc.frequency.value=v}else inp.value=freqs[i]};
-    const b=document.createElement("button");b.textContent="Play";b.onclick=()=>playTone(i);
-    d.append(nm,oc,inp,b);box.append(d);
+    const set=v=>{if(v>=20&&v<=1500){freqs[i]=+v.toFixed(2);inp.value=freqs[i];save();badge();if(playing===i&&osc)osc.frequency.value=freqs[i]}else inp.value=freqs[i]};
+    inp.onchange=()=>set(parseFloat(inp.value));
+    const mk=(t,l,dv)=>{const b=document.createElement("button");b.className="st";b.textContent=t;b.setAttribute("aria-label",l);b.onclick=()=>set(freqs[i]+dv);return b};
+    fr.append(mk("−","Lower "+n+" by 0.1 Hz",-.1),inp,mk("+","Raise "+n+" by 0.1 Hz",.1));
+    const p=document.createElement("button");p.className="play";p.textContent="▶";p.setAttribute("aria-label","Play "+n);p.onclick=()=>playTone(i);
+    d.append(nm,fr,p);box.append(d);
   });
+  badge();
 }
 $("a4").value=a4;
 $("a4").onchange=()=>{const v=parseFloat($("a4").value);if(v>=400&&v<=480){a4=v;freqs=std(v);save();build()}else $("a4").value=a4};
-$("reset").onclick=()=>{a4=440;$("a4").value=440;freqs=std(440);save();build()};
+$("reset").onclick=()=>{stopTone();a4=440;$("a4").value=440;freqs=std(440);save();build()};
 build();
 
-// Microphone pitch detection
 let an,buf,raf,stream;
 function detect(b,sr){
   let rms=0;for(let i=0;i<b.length;i++)rms+=b[i]*b[i];
@@ -114,7 +145,7 @@ function detect(b,sr){
   return sr/(l+sh);
 }
 const NN=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
-let last=0;
+let last=0,sm=null;
 function loop(){
   raf=requestAnimationFrame(loop);
   const now=performance.now();if(now-last<60)return;last=now;
@@ -122,27 +153,31 @@ function loop(){
   const f=detect(buf,ctx.sampleRate);
   if(f<0)return;
   let k=0,bc=1e9;freqs.forEach((t,i)=>{const cc=1200*Math.log2(f/t);if(Math.abs(cc)<Math.abs(bc)){bc=cc;k=i}});
+  sm=sm===null?bc:sm*.5+bc*.5;
   const m=Math.round(69+12*Math.log2(f/a4));
+  const ok=Math.abs(sm)<5;
   $("note").textContent=NN[((m%12)+12)%12]+(Math.floor(m/12)-1);
+  $("note").classList.toggle("ok",ok);
   $("hz").textContent=f.toFixed(1)+" Hz · target "+freqs[k].toFixed(2)+" Hz";
-  const cl=Math.max(-50,Math.min(50,bc));
-  $("needle").style.left=(50+cl)+"%";
-  const ok=Math.abs(bc)<5;$("needle").classList.toggle("ok",ok);
-  $("cents").textContent=ok?"In tune":(bc<0?"Too low: tighten the string":"Too high: loosen the string")+" ("+(bc>0?"+":"")+bc.toFixed(0)+" cents)";
-  document.querySelectorAll(".s").forEach((e,i)=>e.classList.toggle("hit",i===k&&Math.abs(bc)<50));
+  $("needle").style.transform="rotate("+Math.max(-50,Math.min(50,sm))*1.2+"deg)";
+  $("needle").classList.toggle("ok",ok);
+  $("cents").textContent=ok?"In tune ✓":(sm<0?"Too low · tighten":"Too high · loosen")+" ("+(sm>0?"+":"")+sm.toFixed(0)+" cents)";
+  document.querySelectorAll(".s").forEach((e,i)=>e.classList.toggle("hit",i===k&&Math.abs(sm)<50));
+}
+function reset(){
+  $("note").textContent="–";$("note").classList.remove("ok");$("needle").style.transform="rotate(0deg)";$("needle").classList.remove("ok");
+  $("cents").textContent="";document.querySelectorAll(".s").forEach(e=>e.classList.remove("hit"));sm=null;
 }
 async function startMic(){
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  }catch(e){$("hz").textContent="Microphone blocked. Allow microphone access and try again.";return}
-  const c=ac();an=c.createAnalyser();an.fftSize=4096;buf=new Float32Array(an.fftSize);
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  catch(e){$("hz").textContent="Microphone blocked. Allow microphone access and try again.";return}
+  stopTone();const c=ac();an=c.createAnalyser();an.fftSize=4096;buf=new Float32Array(an.fftSize);
   c.createMediaStreamSource(stream).connect(an);
-  $("mic").textContent="Stop listening";$("hz").textContent="Listening… play a string";loop();
+  $("mic").textContent="Stop listening";$("mic").classList.add("stop");$("hz").textContent="Listening… play a string";loop();
 }
 function stopMic(){
   cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
-  $("mic").textContent="Start listening";$("note").textContent="–";$("hz").textContent="Tap Start listening and play a string";
-  $("cents").textContent="";$("needle").style.left="50%";document.querySelectorAll(".s").forEach(e=>e.classList.remove("hit"));
+  $("mic").textContent="Start listening";$("mic").classList.remove("stop");$("hz").textContent="Tap Start and play a string";reset();
 }
 $("mic").onclick=()=>stream?stopMic():startMic();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
